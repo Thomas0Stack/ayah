@@ -1,0 +1,28 @@
+name: import-apk
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble APK from chunks
+        run: |
+          set -e
+          cat apk-*.b64 | tr -d '\n\r ' | base64 -d > Ayah-1.3.apk
+          ls -l Ayah-1.3.apk
+          sha256sum Ayah-1.3.apk
+      - name: Commit APK and remove chunks
+        run: |
+          set -e
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          rm -f apk-*.b64
+          rm -f .github/workflows/import-apk.yml
+          git add -A
+          git commit -m 'Add Ayah-1.3.apk'
+          git push
